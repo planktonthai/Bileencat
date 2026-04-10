@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>仙兔關卡價計算表 | 批量計算版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f1f5f9;
+  --surface:  #ffffff;
+  --surface2: #f8fafc;
+  --nav:      #0f172a;
+  --border:   #e2e8f0;
+  --text:     #0f172a;
+  --text2:    #475569;
+  --muted:    #64748b;
+  --accent:   #06b6d4;
+  --gold:     #f59e0b;
+  --launch:   #d97706;
+  --k1:       #059669;
+  --k2:       #2563eb;
+  --k3:       #7c3aed;
+  --danger:   #ef4444;
+  --font:     'Noto Sans TC', sans-serif;
+  --mono:     'DM Mono', monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+nav {
+  background: var(--nav);
+  padding: 20px 32px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #06b6d4, #3b82f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.nav-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.nav-sub {
+  font-size: 14px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 32px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 24px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-header .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.card-body {
+  padding: 28px;
+}
+
+.input-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.input-table th {
+  padding: 14px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.input-table td {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+}
+
+.input-table input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 15px;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.input-table input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(6,182,212,0.12);
+}
+
+.input-table input::placeholder {
+  color: #cbd5e1;
+}
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--nav);
+  color: var(--accent);
+  flex: 1;
+  min-width: 120px;
+}
+
+.btn-primary:hover {
+  background: #1e293b;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text2);
+  border: 1.5px solid var(--border);
+  min-width: 100px;
+}
+
+.btn-secondary:hover {
+  border-color: var(--text2);
+  background: #f8fafc;
+}
+
+.btn-add {
+  background: rgba(6,182,212,0.1);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  min-width: 120px;
+}
+
+.btn-add:hover {
+  background: rgba(6,182,212,0.15);
+}
+
+.row-count {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 12px 0;
+  text-align: right;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.results-table thead tr {
+  background: #f8fafc;
+  border-bottom: 2px solid var(--border);
+}
+
+.results-table th {
+  padding: 16px 14px;
+  text-align: left;
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+/* ── 倍數標籤 CSS ── */
+.mult-th {
+  display: block;
+  font-family: var(--mono);
+  color: var(--accent);
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-top: 3px;
+  text-transform: none;
+}
+
+.mult-tag {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  margin-bottom: 3px;
+  opacity: 0.9;
+}
+
+.results-table td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.results-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.row-below { background: rgba(148,163,184,0.05); }
+.row-launch { background: rgba(217,119,6,0.05); }
+.row-k1 { background: rgba(16,185,129,0.05); }
+.row-k2 { background: rgba(37,99,235,0.05); }
+.row-k3 { background: rgba(124,58,237,0.05); }
+
+.stock-name {
+  font-weight: 700;
+  color: var(--text);
+  font-size: 16px;
+  min-width: 80px;
+}
+
+.stock-code {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-size: 13px;
+  margin-left: 6px;
+}
+
+.progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 16px;
+  background: #e2e8f0;
+  border-radius: 8px;
+  position: relative;
+  overflow: visible;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.progress-segments {
+  display: flex;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg {
+  flex: 1;
+  position: relative;
+  border-right: 2px solid white;
+}
+
+.seg:last-child { border-right: none; }
+
+.seg-launch { background: linear-gradient(90deg, #f59e0b, #d97706); }
+.seg-k1 { background: linear-gradient(90deg, #10b981, #059669); }
+.seg-k2 { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+.seg-k3 { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+
+.needle {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 0 4px rgba(6,182,212,0.2), 0 2px 6px rgba(0,0,0,0.15);
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  transition: left 0.6s cubic-bezier(0.34,1.3,0.64,1);
+}
+
+.price-cell {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: right;
+  min-width: 85px;
+}
+
+.price-launch {
+  color: var(--launch);
+  background: rgba(217,119,6,0.08);
+  border: 1px solid rgba(217,119,6,0.25);
+}
+
+.price-k1 {
+  color: var(--k1);
+  background: rgba(16,185,129,0.08);
+  border: 1px solid rgba(16,185,129,0.25);
+}
+
+.price-k2 {
+  color: var(--k2);
+  background: rgba(37,99,235,0.08);
+  border: 1px solid rgba(37,99,235,0.25);
+}
+
+.price-k3 {
+  color: var(--k3);
+  background: rgba(124,58,237,0.08);
+  border: 1px solid rgba(124,58,237,0.25);
+}
+
+.price-active {
+  background: rgba(6,182,212,0.15) !important;
+  border: 2px solid var(--accent) !important;
+  box-shadow: 0 0 0 4px rgba(6,182,212,0.1);
+}
+
+.current-price {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--accent);
+  text-align: right;
+  min-width: 70px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-below {
+  background: rgba(148,163,184,0.2);
+  color: var(--muted);
+  border: 1px solid rgba(148,163,184,0.4);
+}
+
+.badge-launch {
+  background: rgba(217,119,6,0.2);
+  color: #92400e;
+  border: 1px solid rgba(217,119,6,0.4);
+}
+
+.badge-k1 {
+  background: rgba(16,185,129,0.2);
+  color: #065f46;
+  border: 1px solid rgba(16,185,129,0.4);
+}
+
+.badge-k2 {
+  background: rgba(37,99,235,0.2);
+  color: #1e40af;
+  border: 1px solid rgba(37,99,235,0.4);
+}
+
+.badge-k3 {
+  background: rgba(124,58,237,0.2);
+  color: #4c1d95;
+  border: 1px solid rgba(124,58,237,0.4);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+footer {
+  text-align: center;
+  padding: 32px 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .container { padding: 28px 20px; }
+  .input-table { font-size: 13px; }
+  .input-table th { font-size: 11px; padding: 10px; }
+  .input-table td { padding: 10px; }
+  .input-table input { font-size: 13px; padding: 8px 10px; }
+  .results-table { font-size: 13px; }
+  .results-table th { padding: 12px 10px; font-size: 11px; }
+  .results-table td { padding: 12px 10px; }
+  .stock-name { font-size: 14px; }
+  .price-cell, .current-price { font-size: 14px; min-width: 70px; }
+}
+
+@media (max-width: 600px) {
+  html { font-size: 14px; }
+  .nav-title { font-size: 18px; }
+  .nav-icon { width: 40px; height: 40px; font-size: 22px; }
+  .container { padding: 20px 14px; }
+  .card-body { padding: 20px; }
+  .input-table { font-size: 12px; }
+  .input-table th { padding: 8px; font-size: 10px; }
+  .input-table td { padding: 8px; }
+  .input-table input { font-size: 12px; padding: 6px 8px; }
+  .btn-group { flex-direction: column; gap: 8px; }
+  .btn { width: 100%; }
+  .results-table { font-size: 12px; }
+  .results-table th { padding: 10px 8px; font-size: 10px; }
+  .results-table td { padding: 10px 8px; }
+  .stock-name { font-size: 13px; min-width: 60px; }
+  .stock-code { font-size: 11px; }
+  .price-cell, .current-price { font-size: 13px; min-width: 65px; }
+  .status-badge { font-size: 10px; padding: 5px 10px; }
+  .progress-bar { height: 14px; }
+  .needle { width: 18px; height: 18px; border-width: 2px; }
+  .mult-tag { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-icon">🐰</div>
+    <div>
+      <div class="nav-title">仙兔關卡價計算表</div>
+      <div class="nav-sub">批量計算版 | 動態新增股票</div>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="card">
+    <div class="card-header"><span class="dot"></span>輸入股票資料（最多 20 筆）</div>
+    <div class="card-body">
+      <table class="input-table">
+        <thead>
+          <tr>
+            <th style="width: 12%;">股票名稱</th>
+            <th style="width: 10%;">代號</th>
+            <th style="width: 14%;">外資成本 <span style="color: #ef4444;">*</span></th>
+            <th style="width: 14%;">現價</th>
+            <th style="width: 12%; text-align: center;">✓</th>
+          </tr>
+        </thead>
+        <tbody id="input-tbody">
+        </tbody>
+      </table>
+
+      <div class="row-count">目前共 <span id="row-count">5</span> 筆 / 最多 20 筆</div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="calculateAll()">▶ 計算全部</button>
+        <button class="btn btn-add" onclick="addMoreRows()" id="btn-add">➕ 新增 5 筆</button>
+        <button class="btn btn-secondary" onclick="clearAll()">清除所有</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-container"></div>
+</div>
+
+<footer>
+  ⚠️ 本計算表僅供參考，不構成任何投資建議。投資有風險，操作前請自行評估。<br>
+  外資成本參考：籌碼K線 / CMoney
+</footer>
+
+<script>
+var totalRows = 5;
+var maxRows = 20;
+
+function r2(n) { return Math.round(n * 100) / 100; }
+function fmt(n) { return n == null ? '—' : n.toFixed(2); }
+function pct(a, b) { return !b || b === 0 ? null : ((a - b) / b * 100); }
+
+function calcLevels(cost) {
+  return {
+    cost: cost,
+    launch: r2(cost * 1.04),
+    k1: r2(cost * 1.2),
+    k2: r2(cost * 1.4),
+    k3: r2(cost * 1.7)
+  };
+}
+
+function getStatus(price, levels) {
+  if (price == null) return { key: 'empty', text: '待輸入現價', badge: '' };
+  if (price < levels.cost) return { key: 'below', text: '低於成本', badge: 'badge-below' };
+  if (price < levels.launch) return { key: 'launch', text: '成本 → 起飛', badge: 'badge-below' };
+  if (price < levels.k1) return { key: 'k1', text: '起飛 → K1', badge: 'badge-launch' };
+  if (price < levels.k2) return { key: 'k2', text: 'K1 → K2', badge: 'badge-k1' };
+  if (price < levels.k3) return { key: 'k3', text: 'K2 → K3', badge: 'badge-k2' };
+  return { key: 'k3+', text: '超越 K3', badge: 'badge-k3' };
+}
+
+function calcProgressPos(price, levels) {
+  if (price == null) return null;
+  var min = levels.cost * 0.8;
+  var max = levels.k3 * 1.1;
+  if (price <= min) return 2;
+  if (price >= max) return 98;
+  return ((price - min) / (max - min)) * 100;
+}
+
+function addRow(idx) {
+  var tbody = document.getElementById('input-tbody');
+  var tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" id="name-${idx}" placeholder="例：力積電" class="stock-input"></td>
+    <td><input type="text" id="code-${idx}" placeholder="6770" class="stock-input"></td>
+    <td><input type="number" id="cost-${idx}" placeholder="66.85" step="0.01" class="stock-input" required></td>
+    <td><input type="number" id="price-${idx}" placeholder="59.20" step="0.01" class="stock-input"></td>
+    <td style="text-align: center; padding: 12px 8px;">
+      <button style="background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 18px; padding: 4px 8px;" onclick="deleteRow(${idx})" title="刪除此行">✕</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function initInputTable() {
+  for (var i = 0; i < totalRows; i++) {
+    addRow(i);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && e.target.classList.contains('stock-input')) {
+      e.preventDefault();
+      calculateAll();
+    }
+  });
+}
+
+function addMoreRows() {
+  if (totalRows >= maxRows) {
+    alert('已達到最多 20 筆的限制');
+    return;
+  }
+
+  var newCount = Math.min(totalRows + 5, maxRows);
+  for (var i = totalRows; i < newCount; i++) {
+    addRow(i);
+  }
+
+  totalRows = newCount;
+  document.getElementById('row-count').textContent = totalRows;
+
+  if (totalRows >= maxRows) {
+    document.getElementById('btn-add').disabled = true;
+    document.getElementById('btn-add').style.opacity = '0.5';
+    document.getElementById('btn-add').style.cursor = 'not-allowed';
+  }
+}
+
+function deleteRow(idx) {
+  document.getElementById('name-' + idx).value = '';
+  document.getElementById('code-' + idx).value = '';
+  document.getElementById('cost-' + idx).value = '';
+  document.getElementById('price-' + idx).value = '';
+}
+
+function clearAll() {
+  for (var i = 0; i < totalRows; i++) {
+    deleteRow(i);
+  }
+  document.getElementById('results-container').innerHTML = '';
+}
+
+function calculateAll() {
+  var items = [];
+  for (var i = 0; i < totalRows; i++) {
+    var name = (document.getElementById('name-' + i).value || '').trim();
+    var code = (document.getElementById('code-' + i).value || '').trim();
+    var cost = parseFloat(document.getElementById('cost-' + i).value);
+    var price = document.getElementById('price-' + i).value;
+    price = price ? parseFloat(price) : null;
+
+    if (isNaN(cost) || cost <= 0) continue;
+
+    items.push({ name: name || '未命名', code: code, cost: cost, price: price });
+  }
+
+  if (items.length === 0) {
+    alert('請至少輸入一筆有效的外資成本');
+    return;
+  }
+
+  renderResults(items);
+}
+
+function renderResults(items) {
+  var container = document.getElementById('results-container');
+
+  var html = '<div class="card"><div class="card-header"><span class="dot"></span>計算結果</div><div class="card-body">';
+  html += '<table class="results-table"><thead><tr>';
+  html += '<th>股票</th>';
+  html += '<th>外資成本</th>';
+  html += '<th>現價</th>';
+  html += '<th style="width: 22%;">進度</th>';
+  html += '<th>🚀 起飛<span class="mult-th">×1.04</span></th>';
+  html += '<th>🎯 K1<span class="mult-th">×1.2</span></th>';
+  html += '<th>🎯 K2<span class="mult-th">×1.4</span></th>';
+  html += '<th>🎯 K3<span class="mult-th">×1.7</span></th>';
+  html += '<th>位階</th>';
+  html += '</tr></thead><tbody>';
+
+  for (var i = 0; i < items.length; i++) {
+    var item = items[i];
+    var levels = calcLevels(item.cost);
+    var status = getStatus(item.price, levels);
+    var progressPos = calcProgressPos(item.price, levels);
+
+    var rowClass = 'row-' + status.key;
+    if (status.key === 'empty') rowClass = 'row-below';
+
+    html += '<tr class="' + rowClass + '">';
+
+    html += '<td><span class="stock-name">' + item.name + '</span>';
+    if (item.code) html += '<span class="stock-code">(' + item.code + ')</span>';
+    html += '</td>';
+
+    html += '<td style="text-align: right; font-family: var(--mono); font-weight: 600;">' + fmt(item.cost) + '</td>';
+
+    if (item.price != null) {
+      html += '<td><span class="current-price">' + fmt(item.price) + '</span></td>';
+    } else {
+      html += '<td style="text-align: right; color: var(--muted); font-style: italic;">—</td>';
+    }
+
+    html += '<td><div class="progress-container">';
+    html += '<div class="progress-bar">';
+    html += '<div class="progress-segments">';
+    html += '<div class="seg seg-launch"></div>';
+    html += '<div class="seg seg-k1"></div>';
+    html += '<div class="seg seg-k2"></div>';
+    html += '<div class="seg seg-k3"></div>';
+    html += '</div>';
+    if (progressPos != null) {
+      html += '<div class="needle" style="left: ' + progressPos + '%"></div>';
+    }
+    html += '</div></div></td>';
+
+    var priceIsInRange = item.price != null;
+
+    var launchActive = priceIsInRange && item.price >= levels.launch && item.price < levels.k1 ? ' price-active' : '';
+    html += '<td><div class="price-cell price-launch' + launchActive + '">' + fmt(levels.launch) + '</div></td>';
+
+    var k1Active = priceIsInRange && item.price >= levels.k1 && item.price < levels.k2 ? ' price-active' : '';
+    html += '<td><div class="price-cell price-k1' + k1Active + '">' + fmt(levels.k1) + '</div></td>';
+
+    var k2Active = priceIsInRange && item.price >= levels.k2 && item.price < levels.k3 ? ' price-active' : '';
+    html += '<td><div class="price-cell price-k2' + k2Active + '">' + fmt(levels.k2) + '</div></td>';
+
+    var k3Active = priceIsInRange && item.price >= levels.k3 ? ' price-active' : '';
+    html += '<td><div class="price-cell price-k3' + k3Active + '">' + fmt(levels.k3) + '</div></td>';
+
+    html += '<td><span class="status-badge ' + status.badge + '">' + status.text + '</span></td>';
+
+    html += '</tr>';
+  }
+
+  html += '</tbody></table></div></div>';
+
+  container.innerHTML = html;
+
+  setTimeout(function() {
+    var needles = document.querySelectorAll('.needle');
+    needles.forEach(function(needle) {
+      var left = needle.style.left;
+      needle.style.transition = 'none';
+      needle.style.left = '0%';
+      setTimeout(function() {
+        needle.style.transition = 'left 0.7s cubic-bezier(0.34,1.3,0.64,1)';
+        needle.style.left = left;
+      }, 50);
+    });
+  }, 100);
+}
+
+initInputTable();
+</script>
+
+</body>
+</html>
