@@ -469,14 +469,64 @@ footer {
   .nav-title { font-size: 18px; }
   .nav-icon { width: 40px; height: 40px; font-size: 22px; }
   .container { padding: 20px 14px; }
-  .card-body { padding: 20px; }
-  .input-table { font-size: 12px; }
-  .input-table th { padding: 8px; font-size: 10px; }
-  .input-table td { padding: 8px; }
-  .input-table input { font-size: 12px; padding: 6px 8px; }
+  .card-body { padding: 16px; }
   .btn-group { flex-direction: column; gap: 8px; }
   .btn { width: 100%; }
   .mult-tag { font-size: 10px; }
+
+  /* ── 手機輸入：隱藏表格 thead，每 tr 變成卡片 ── */
+  .input-table { border: none; }
+  .input-table thead { display: none; }
+  .input-table tbody { display: flex; flex-direction: column; gap: 12px; }
+  .input-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    position: relative;
+  }
+  /* 股票名稱 */
+  .input-table tbody tr td:nth-child(1) { grid-column: 1; grid-row: 1; border: none; padding: 0; }
+  /* 代號 */
+  .input-table tbody tr td:nth-child(2) { grid-column: 2; grid-row: 1; border: none; padding: 0; }
+  /* 外資成本 */
+  .input-table tbody tr td:nth-child(3) { grid-column: 1; grid-row: 2; border: none; padding: 0; }
+  /* 現價 */
+  .input-table tbody tr td:nth-child(4) { grid-column: 2; grid-row: 2; border: none; padding: 0; }
+  /* 刪除按鈕：右上角 */
+  .input-table tbody tr td:nth-child(5) {
+    position: absolute; top: 10px; right: 10px;
+    border: none; padding: 0;
+  }
+
+  /* 每個 input 前加 label */
+  .input-table tbody tr td:nth-child(1)::before { content: '股票名稱'; }
+  .input-table tbody tr td:nth-child(2)::before { content: '代號'; }
+  .input-table tbody tr td:nth-child(3)::before { content: '外資成本 *'; color: var(--danger); }
+  .input-table tbody tr td:nth-child(4)::before { content: '現價（選填）'; }
+
+  .input-table tbody tr td::before {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .input-table tbody tr td:nth-child(3)::before { color: #ef4444; }
+
+  .input-table input {
+    width: 100%;
+    font-size: 16px;
+    padding: 11px 13px;
+    border-radius: 8px;
+  }
 
   /* ── 手機結果：卡片式 ── */
   .results-table, .results-table thead,
